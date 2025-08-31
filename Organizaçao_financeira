@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador Financeiro - Controle Seus Gastos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+        .chart-container {
+            min-height: 200px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                min-height: 150px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white p-2 rounded-full">
+                        <i class="fas fa-wallet text-blue-600 text-2xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold">Organizador Financeiro</h1>
+                </div>
+                <div class="text-sm bg-white/20 px-3 py-1 rounded-full">
+                    <i class="fas fa-user mr-2"></i>Seu Controle
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Summary -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Visão Geral</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Custo Fixo Card -->
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-700">Custo Fixo</h3>
+                        <i class="fas fa-home text-blue-500"></i>
+                    </div>
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Gasto: R$ <span id="gasto-fixo">0</span></span>
+                            <span>Teto: R$ 1300</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progress-fixo" class="progress-bar bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600" id="status-fixo">✅ Dentro do limite</p>
+                </div>
+
+                <!-- Custo Parcelado Card -->
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-700">Custo Parcelado</h3>
+                        <i class="fas fa-credit-card text-green-500"></i>
+                    </div>
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Gasto: R$ <span id="gasto-parcelado">0</span></span>
+                            <span>Teto: R$ 1400</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progress-parcelado" class="progress-bar bg-green-500 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600" id="status-parcelado">✅ Dentro do limite</p>
+                </div>
+
+                <!-- Custo Variável Card -->
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-orange-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-700">Custo Variável</h3>
+                        <i class="fas fa-shopping-cart text-orange-500"></i>
+                    </div>
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Gasto: R$ <span id="gasto-variavel">0</span></span>
+                            <span>Teto: R$ 2000</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progress-variavel" class="progress-bar bg-orange-500 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600" id="status-variavel">✅ Dentro do limite</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Expense Form -->
+        <section class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Adicionar Novo Gasto</h2>
+            <form id="expense-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Gasto</label>
+                        <select id="tipo-gasto" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                            <option value="">Selecione o tipo</option>
+                            <option value="fixo">Custo Fixo</option>
+                            <option value="parcelado">Custo Parcelado</option>
+                            <option value="variavel">Custo Variável</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Valor (R$)</label>
+                        <input type="number" id="valor-gasto" step="0.01" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0.00" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Descrição</label>
+                    <input type="text" id="descricao-gasto" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Ex: Aluguel, Supermercado, etc.">
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition duration-200">
+                    <i class="fas fa-plus mr-2"></i>Adicionar Gasto
+                </button>
+            </form>
+        </section>
+
+        <!-- Transactions History -->
+        <section class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Histórico de Gastos</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-gray-200">
+                            <th class="text-left py-2 px-3 text-sm font-semibold text-gray-600">Data</th>
+                            <th class="text-left py-2 px-3 text-sm font-semibold text-gray-600">Tipo</th>
+                            <th class="text-left py-2 px-3 text-sm font-semibold text-gray-600">Descrição</th>
+                            <th class="text-right py-2 px-3 text-sm font-semibold text-gray-600">Valor</th>
+                            <th class="text-center py-2 px-3 text-sm font-semibold text-gray-600">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-list">
+                        <tr>
+                            <td colspan="5" class="text-center py-8 text-gray-500">
+                                <i class="fas fa-receipt text-3xl mb-2 text-gray-300"></i>
+                                <p>Nenhum gasto registrado ainda</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-4 py-6">
+            <div class="text-center">
+                <p class="text-sm">© 2024 Organizador Financeiro - Controle seus gastos com inteligência</p>
+                <p class="text-xs text-gray-400 mt-2">Desenvolvido para ajudar você a alcançar suas metas financeiras</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        class OrganizacaoFinanceira {
+            constructor() {
+                this.tetos = {
+                    fixo: 1300,
+                    parcelado: 1400,
+                    variavel: 2000
+                };
+                
+                this.gastos = {
+                    fixo: 0,
+                    parcelado: 0,
+                    variavel: 0
+                };
+                
+                this.transacoes = JSON.parse(localStorage.getItem('transacoes')) || [];
+                this.carregarDados();
+            }
+
+            carregarDados() {
+                // Carrega gastos das transações salvas
+                this.transacoes.forEach(transacao => {
+                    this.gastos[transacao.tipo] += transacao.valor;
+                });
+                this.atualizarUI();
+            }
+
+            adicionarGasto(tipo, valor, descricao) {
+                valor = parseFloat(valor);
+                
+                if (this.gastos[tipo] + valor > this.tetos[tipo]) {
+                    return {
+                        success: false,
+                        message: `Limite de ${this.formatarTipo(tipo)} ultrapassado! Teto: R$ ${this.tetos[tipo].toFixed(2)}, gasto atual: R$ ${this.gastos[tipo].toFixed(2)}`
+                    };
+                }
+
+                const transacao = {
+                    id: Date.now(),
+                    tipo,
+                    valor,
+                    descricao: descricao || `${this.formatarTipo(tipo)} - ${new Date().toLocaleDateString()}`,
+                    data: new Date().toLocaleDateString('pt-BR'),
+                    timestamp: new Date()
+                };
+
+                this.gastos[tipo] += valor;
+                this.transacoes.unshift(transacao);
+                this.salvarLocalStorage();
+                this.atualizarUI();
+
+                return {
+                    success: true,
+                    message: `Gasto de R$ ${valor.toFixed(2)} adicionado ao ${this.formatarTipo(tipo)}.`
+                };
+            }
+
+            removerGasto(id) {
+                const index = this.transacoes.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    const transacao = this.transacoes[index];
+                    this.gastos[transacao.tipo] -= transacao.valor;
+                    this.transacoes.splice(index, 1);
+                    this.salvarLocalStorage();
+                    this.atualizarUI();
+                    return true;
+                }
+                return false;
+            }
+
+            formatarTipo(tipo) {
+                const tipos = {
+                    fixo: 'Custo Fixo',
+                    parcelado: 'Custo Parcelado',
+                    variavel: 'Custo Variável'
+                };
+                return tipos[tipo];
+            }
+
+            salvarLocalStorage() {
+                localStorage.setItem('transacoes', JSON.stringify(this.transacoes));
+            }
+
+            atualizarUI() {
+                // Atualizar totais
+                document.getElementById('gasto-fixo').textContent = this.gastos.fixo.toFixed(2);
+                document.getElementById('gasto-parcelado').textContent = this.gastos.parcelado.toFixed(2);
+                document.getElementById('gasto-variavel').textContent = this.gastos.variavel.toFixed(2);
+
+                // Atualizar progress bars
+                this.atualizarProgressBar('fixo', this.gastos.fixo, this.tetos.fixo);
+                this.atualizarProgressBar('parcelado', this.gastos.parcelado, this.tetos.parcelado);
+                this.atualizarProgressBar('variavel', this.gastos.variavel, this.tetos.variavel);
+
+                // Atualizar status
+                this.atualizarStatus('fixo', this.gastos.fixo, this.tetos.fixo);
+                this.atualizarStatus('parcelado', this.gastos.parcelado, this.tetos.parcelado);
+                this.atualizarStatus('variavel', this.gastos.variavel, this.tetos.variavel);
+
+                // Atualizar lista de transações
+                this.atualizarListaTransacoes();
+            }
+
+            atualizarProgressBar(tipo, gasto, teto) {
+                const porcentagem = Math.min((gasto / teto) * 100, 100);
+                document.getElementById(`progress-${tipo}`).style.width = `${porcentagem}%`;
+                
+                // Mudar cor baseado no nível de uso
+                const progressBar = document.getElementById(`progress-${tipo}`);
+                if (porcentagem >= 90) {
+                    progressBar.className = 'progress-bar bg-red-500 h-2 rounded-full';
+                } else if (porcentagem >= 75) {
+                    progressBar.className = 'progress-bar bg-yellow-500 h-2 rounded-full';
+                } else {
+                    progressBar.className = `progress-bar bg-${tipo === 'fixo' ? 'blue' : tipo === 'parcelado' ? 'green' : 'orange'}-500 h-2 rounded-full`;
+                }
+            }
+
+            atualizarStatus(tipo, gasto, teto) {
+                const statusElement = document.getElementById(`status-${tipo}`);
+                const porcentagem = (gasto / teto) * 100;
+
+                if (porcentagem >= 100) {
+                    statusElement.textContent = '❌ Limite excedido!';
+                    statusElement.className = 'text-sm text-red-600 font-semibold';
+                } else if (porcentagem >= 90) {
+                    statusElement.textContent = '⚠️ Limite quase atingido';
+                    statusElement.className = 'text-sm text-yellow-600 font-semibold';
+                } else if (porcentagem >= 75) {
+                    statusElement.textContent = '⚠️ Atenção: 75% do limite';
+                    statusElement.className = 'text-sm text-yellow-600';
+                } else {
+                    statusElement.textContent = '✅ Dentro do limite';
+                    statusElement.className = 'text-sm text-green-600';
+                }
+            }
+
+            atualizarListaTransacoes() {
+                const tbody = document.getElementById('transactions-list');
+                
+                if (this.transacoes.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center py-8 text-gray-500">
+                                <i class="fas fa-receipt text-3xl mb-2 text-gray-300"></i>
+                                <p>Nenhum gasto registrado ainda</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = this.transacoes.map(transacao => `
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="py-3 px-3 text-sm">${transacao.data}</td>
+                        <td class="py-3 px-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                ${transacao.tipo === 'fixo' ? 'bg-blue-100 text-blue-800' : 
+                                  transacao.tipo === 'parcelado' ? 'bg-green-100 text-green-800' : 
+                                  'bg-orange-100 text-orange-800'}">
+                                ${this.formatarTipo(transacao.tipo)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-sm">${transacao.descricao}</td>
+                        <td class="py-3 px-3 text-sm text-right font-medium 
+                            ${transacao.tipo === 'fixo' ? 'text-blue-600' : 
+                              transacao.tipo === 'parcelado' ? 'text-green-600' : 
+                              'text-orange-600'}">
+                            R$ ${transacao.valor.toFixed(2)}
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <button onclick="org.removerGastoUI(${transacao.id})" 
+                                class="text-red-500 hover:text-red-700 transition duration-200">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            removerGastoUI(id) {
+                if (confirm('Tem certeza que deseja remover este gasto?')) {
+                    if (this.removerGasto(id)) {
+                        this.mostrarNotificacao('Gasto removido com sucesso!', 'success');
+                    }
+                }
+            }
+
+            mostrarNotificacao(mensagem, tipo = 'info') {
+                // Criar notificação toast
+                const toast = document.createElement('div');
+                toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white font-semibold z-50 transform transition-transform duration-300 ${
+                    tipo === 'success' ? 'bg-green-500' : 
+                    tipo === 'error' ? 'bg-red-500' : 'bg-blue-500'
+                }`;
+                toast.textContent = mensagem;
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+        }
+
+        // Inicializar aplicação
+        const org = new OrganizacaoFinanceira();
+
+        // Event listeners
+        document.getElementById('expense-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tipo = document.getElementById('tipo-gasto').value;
+            const valor = document.getElementById('valor-gasto').value;
+            const descricao = document.getElementById('descricao-gasto').value;
+
+            if (!tipo) {
+                org.mostrarNotificacao('Selecione o tipo de gasto!', 'error');
+                return;
+            }
+
+            const resultado = org.adicionarGasto(tipo, valor, descricao);
+            
+            if (resultado.success) {
+                org.mostrarNotificacao(resultado.message, 'success');
+                this.reset();
+            } else {
+                org.mostrarNotificacao(resultado.message, 'error');
+            }
+        });
+
+        // Inicializar tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adicionar tooltips informativos
+            const cards = document.querySelectorAll('.bg-white');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.transition = 'transform 0.2s ease';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
